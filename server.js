@@ -305,6 +305,11 @@ const server=createServer(async(req,res)=>{
    return fail(res,404,'مسار الإدارة غير موجود');
   }
   if(req.method==='GET'&&path==='/robots.txt'){const base=`https://${req.headers.host||'localhost'}`;res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'});return res.end(`User-agent: *\nAllow: /\nDisallow: /admin.html\nDisallow: /uploads/\n\nSitemap: ${base}/sitemap.xml\n`);}
+  if(req.method==='GET'&&path==='/manifest.webmanifest'){
+   const name=settingsObject().siteName||'Hadir';
+   const manifest={name,short_name:name.slice(0,12),description:'موقع احترافي من '+name,start_url:'/',scope:'/',display:'standalone',orientation:'portrait',dir:'rtl',lang:'ar',background_color:'#17102e',theme_color:'#6d28d9',icons:[{src:'/assets/icon-192.png',sizes:'192x192',type:'image/png'},{src:'/assets/icon-512.png',sizes:'512x512',type:'image/png'},{src:'/assets/icon-maskable-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'}]};
+   res.writeHead(200,{'Content-Type':'application/manifest+json; charset=utf-8','Cache-Control':'no-store'});return res.end(JSON.stringify(manifest,null,2));
+  }
   if(req.method==='GET'&&path==='/sitemap.xml'){const base=`https://${req.headers.host||'localhost'}`;res.writeHead(200,{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'no-store'});return res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${base}/</loc></url></urlset>`);}
   if(req.method==='GET'){
    const requestedName=path.split('/').at(-1)||'';
